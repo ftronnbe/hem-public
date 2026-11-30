@@ -102,3 +102,14 @@ if (!reduced && matchMedia("(pointer: fine)").matches) {
   }, { passive: true });
 }
 frame();
+
+// The demo films play while on screen (never with reduced motion: the poster stays).
+if (!reduced) {
+  const films = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) { e.target.preload = "auto"; e.target.play().catch(() => {}); }
+      else e.target.pause();
+    }
+  }, { threshold: 0.25 });
+  document.querySelectorAll(".demo video").forEach((v) => films.observe(v));
+}
