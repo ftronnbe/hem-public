@@ -103,7 +103,7 @@ if (!reduced && matchMedia("(pointer: fine)").matches) {
 }
 frame();
 
-// The demo films play while on screen (never with reduced motion: the poster stays).
+// The demo and story films play while on screen (never with reduced motion: the poster stays).
 if (!reduced) {
   const films = new IntersectionObserver((entries) => {
     for (const e of entries) {
@@ -111,5 +111,5 @@ if (!reduced) {
       else e.target.pause();
     }
   }, { threshold: 0.25 });
-  document.querySelectorAll(".demo video").forEach((v) => films.observe(v));
+  document.querySelectorAll(".demo video, .story video").forEach((v) => films.observe(v));
 }
