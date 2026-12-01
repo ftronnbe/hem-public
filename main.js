@@ -49,7 +49,14 @@ const toneObserver = new IntersectionObserver((entries) => {
     if (!e.isIntersecting) continue;
     const i = steps.indexOf(e.target);
     steps.forEach((s, j) => s.classList.toggle("active", j === i));
-    screens.forEach((s, j) => s.classList.toggle("active", j === i));
+    screens.forEach((s, j) => {
+      const was = s.classList.contains("active");
+      s.classList.toggle("active", j === i);
+      if (s.tagName === "VIDEO" && was !== (j === i)) {
+        if (j === i) s.currentTime = 0; // a film starts over when its step arrives
+        playIfShown(s);
+      }
+    });
     document.body.dataset.tone = e.target.dataset.tone;
   }
 }, { rootMargin: "-45% 0px -45% 0px" });
@@ -104,11 +111,17 @@ if (!reduced && matchMedia("(pointer: fine)").matches) {
 frame();
 
 // The demo and story films play while on screen (never with reduced motion: the poster stays).
+// In the story phone the films are stacked, so only the one that is its screen plays.
+function playIfShown(v) {
+  const shown = v.dataset.onScreen === "true" && (!v.closest(".screens") || v.classList.contains("active"));
+  if (shown && !reduced) { v.preload = "auto"; v.play().catch(() => {}); }
+  else v.pause();
+}
 if (!reduced) {
   const films = new IntersectionObserver((entries) => {
     for (const e of entries) {
-      if (e.isIntersecting) { e.target.preload = "auto"; e.target.play().catch(() => {}); }
-      else e.target.pause();
+      e.target.dataset.onScreen = e.isIntersecting;
+      playIfShown(e.target);
     }
   }, { threshold: 0.25 });
   document.querySelectorAll(".demo video, .story video").forEach((v) => films.observe(v));
