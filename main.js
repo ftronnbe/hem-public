@@ -126,3 +126,24 @@ if (!reduced) {
   }, { threshold: 0.25 });
   document.querySelectorAll(".demo video, .story video").forEach((v) => films.observe(v));
 }
+
+// "Get the app" bar on Android (Chrome has no banner of its own; Safari on iPhone and iPad shows
+// its own from the apple-itunes-app tag in <head>). Dismissed for 30 days.
+(() => {
+  if (!/Android/i.test(navigator.userAgent)) return;
+  try { if (Date.now() < Number(localStorage.getItem("matro-banner-off") || 0)) return; } catch (e) {}
+  const bar = document.createElement("aside");
+  bar.className = "app-banner";
+  bar.setAttribute("aria-label", english ? "Get the app" : "Hämta appen");
+  bar.innerHTML = `<button type="button" class="app-banner-x" aria-label="${english ? "Close" : "Stäng"}">×</button>` +
+    `<span class="app-banner-mark" aria-hidden="true"></span>` +
+    `<span class="app-banner-text"><strong>Matro</strong><small>${english ? "Free on Google Play" : "Gratis på Google Play"}</small></span>` +
+    `<a class="app-banner-go" href="https://play.google.com/store/apps/details?id=se.flipware.hem">${english ? "Get" : "Hämta"}</a>`;
+  bar.querySelector("button").addEventListener("click", () => {
+    bar.remove();
+    document.body.classList.remove("has-banner");
+    try { localStorage.setItem("matro-banner-off", String(Date.now() + 30 * 864e5)); } catch (e) {}
+  });
+  document.body.prepend(bar);
+  document.body.classList.add("has-banner");
+})();
