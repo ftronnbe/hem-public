@@ -12,7 +12,9 @@
   var ua = navigator.userAgent || "";
   var apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var android = /Android/i.test(ua);
-  var store = apple ? "https://apps.apple.com/app/id6816677523"
+  // ?ct=<code> (an ad's link) goes on as an App Store campaign link, so App Store Connect counts that ad's installs.
+  var ct = (location.search.match(/[?&]ct=([a-z0-9-]{1,40})(?:&|$)/) || [])[1];
+  var store = apple ? "https://apps.apple.com/app/id6816677523" + (ct ? "?pt=904717&ct=" + ct + "&mt=8" : "")
     : android ? "https://play.google.com/store/apps/details?id=se.flipware.hem" : null;
   if (store && !/[?&]stay\b/.test(location.search)) location.replace(store);
 })();
